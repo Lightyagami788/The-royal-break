@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-baize-950: #050E0A;
+  --color-baize-900: #06140E;
+  --color-baize-850: #091E15;
+  --color-baize-800: #0C261B;
+  --color-baize-700: #123627;
+  --color-baize-600: #194A35;
+  --color-baize-500: #226649;
+
+  --color-gold-300: #F0D98B;
+  --color-gold-400: #E2C056;
+  --color-gold-500: #D4AF37;
+  --color-gold-600: #B49022;
+  --color-gold-700: #876B16;
+
+  --color-ivory-50: #FAF8F2;
+  --color-ivory-100: #F4F1E8;
+  --color-ivory-200: #D9D5C7;
+  --color-ivory-300: #B7C4BC;
+  --color-ivory-400: #84968B;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #06140E;
+    color: #F4F1E8;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #06140E;
+}
+::-webkit-scrollbar-thumb {
+  background: #194A35;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #226649;
+}
+
+/* Clean print stylesheet for receipts and QR table standees */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-card {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 2px solid #111111 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

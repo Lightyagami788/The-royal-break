@@ -1,0 +1,6 @@
+{
+  "name": "The Royal Break",
+  "description": "Snooker, Pool & PS5 club management and QR-based billing system with real-time server timers, staff approval workflows, UPI and cash payments, cash drawer reconciliation, and financial reporting.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

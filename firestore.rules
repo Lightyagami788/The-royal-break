@@ -1,0 +1,200 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedEmail() && request.auth.token.email in [
+        'ameya.24bcon2528@jecrcu.edu.in',
+        'ameyasaxena86@gmail.com'
+      ];
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.role in ['owner', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidClubBackup(data) {
+      return data.keys().hasAll(['ownerUid', 'clubName', 'stationsCount', 'sessionsCount', 'totalRevenue', 'expectedCashBalance', 'createdAt']) &&
+        data.keys().hasOnly(['ownerUid', 'clubName', 'stationsCount', 'sessionsCount', 'totalRevenue', 'expectedCashBalance', 'note', 'createdAt']) &&
+        data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 80 &&
+        data.stationsCount is number && data.stationsCount >= 0 && data.stationsCount <= 1000 &&
+        data.sessionsCount is number && data.sessionsCount >= 0 && data.sessionsCount <= 1000000 &&
+        data.totalRevenue is number && data.totalRevenue >= 0 && data.totalRevenue <= 1000000000 &&
+        data.expectedCashBalance is number && data.expectedCashBalance >= -10000000 && data.expectedCashBalance <= 1000000000 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 240)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLiveRequest(data, clubId) {
+      return data.keys().hasAll(['clubId', 'ownerUid', 'localSessionId', 'stationId', 'stationName', 'category', 'customerName', 'state', 'syncStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'clubId', 'ownerUid', 'localSessionId', 'serverSessionId', 'receiptId',
+          'stationId', 'stationName', 'category', 'playerMode', 'customerName',
+          'state', 'syncStatus', 'syncError', 'hourlyRate', 'minimumCharge',
+          'startTimeMs', 'endRequestedAtMs', 'endTimeMs', 'durationSeconds',
+          'finalBill', 'amountPaid', 'outstandingBalance', 'paymentStatus',
+          'approvedByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.clubId is string && data.clubId == clubId && data.clubId.size() <= 64 && data.clubId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.localSessionId is string && data.localSessionId.size() >= 1 && data.localSessionId.size() <= 64 && data.localSessionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        (!('serverSessionId' in data) || (data.serverSessionId is string && data.serverSessionId.size() <= 64)) &&
+        (!('receiptId' in data) || (data.receiptId is string && data.receiptId.size() <= 64)) &&
+        data.stationId is string && data.stationId.size() >= 1 && data.stationId.size() <= 40 && data.stationId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 80 &&
+        data.category in ['Table', 'PS5'] &&
+        (!('playerMode' in data) || data.playerMode in ['2P', '4P']) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 60 &&
+        data.state in ['waiting_approval', 'active', 'waiting_end_approval', 'ended', 'rejected'] &&
+        data.syncStatus in ['pending_start', 'pending_end', 'synced', 'error'] &&
+        (!('syncError' in data) || (data.syncError is string && data.syncError.size() <= 200)) &&
+        (!('hourlyRate' in data) || (data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 100000)) &&
+        (!('minimumCharge' in data) || (data.minimumCharge is number && data.minimumCharge >= 0 && data.minimumCharge <= 100000)) &&
+        (!('startTimeMs' in data) || data.startTimeMs is number) &&
+        (!('endRequestedAtMs' in data) || data.endRequestedAtMs is number) &&
+        (!('endTimeMs' in data) || data.endTimeMs is number) &&
+        (!('durationSeconds' in data) || (data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 10000000)) &&
+        (!('finalBill' in data) || (data.finalBill is number && data.finalBill >= 0 && data.finalBill <= 10000000)) &&
+        (!('amountPaid' in data) || (data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= 10000000)) &&
+        (!('outstandingBalance' in data) || (data.outstandingBalance is number && data.outstandingBalance >= 0 && data.outstandingBalance <= 10000000)) &&
+        (!('paymentStatus' in data) || data.paymentStatus in ['Pending', 'Paid', 'Partially paid', 'Unpaid', 'Refunded']) &&
+        (!('approvedByName' in data) || (data.approvedByName is string && data.approvedByName.size() <= 60)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLiveStation(data, clubId, stationId) {
+      return data.keys().hasAll(['clubId', 'ownerUid', 'stationId', 'name', 'number', 'category', 'subType', 'hourlyRate', 'minimumCharge', 'status', 'active', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'clubId', 'ownerUid', 'stationId', 'name', 'number', 'category', 'subType',
+          'hourlyRate', 'minimumCharge', 'ps5TwoPlayerHourlyRate', 'ps5TwoPlayerMinCharge',
+          'ps5FourPlayerHourlyRate', 'ps5FourPlayerMinCharge', 'status', 'active',
+          'currentSessionId', 'updatedAt'
+        ]) &&
+        data.clubId is string && data.clubId == clubId && data.clubId.size() <= 64 && data.clubId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.stationId is string && data.stationId == stationId && data.stationId.size() <= 40 && data.stationId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.number is number && data.number >= 0 && data.number <= 1000 &&
+        data.category in ['Table', 'PS5'] &&
+        data.subType in ['Pool', 'Regent', 'Royal', 'PS5'] &&
+        data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 100000 &&
+        data.minimumCharge is number && data.minimumCharge >= 0 && data.minimumCharge <= 100000 &&
+        (!('ps5TwoPlayerHourlyRate' in data) || (data.ps5TwoPlayerHourlyRate is number && data.ps5TwoPlayerHourlyRate >= 0 && data.ps5TwoPlayerHourlyRate <= 100000)) &&
+        (!('ps5TwoPlayerMinCharge' in data) || (data.ps5TwoPlayerMinCharge is number && data.ps5TwoPlayerMinCharge >= 0 && data.ps5TwoPlayerMinCharge <= 100000)) &&
+        (!('ps5FourPlayerHourlyRate' in data) || (data.ps5FourPlayerHourlyRate is number && data.ps5FourPlayerHourlyRate >= 0 && data.ps5FourPlayerHourlyRate <= 100000)) &&
+        (!('ps5FourPlayerMinCharge' in data) || (data.ps5FourPlayerMinCharge is number && data.ps5FourPlayerMinCharge >= 0 && data.ps5FourPlayerMinCharge <= 100000)) &&
+        data.status in ['Available', 'Waiting for approval', 'Occupied', 'Waiting for close approval', 'Payment pending', 'Out of service'] &&
+        data.active is bool &&
+        (!('currentSessionId' in data) || (data.currentSessionId is string && data.currentSessionId.size() <= 64)) &&
+        data.updatedAt is timestamp;
+    }
+
+    // Connection test sentinel (read-only health check returns null/not-found safely)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin lookup records (bootstrapped owner only)
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isBootstrappedOwner() && isValidId(userId) && isValidAdminRecord(incoming()) && incoming().createdAt == request.time;
+      allow update: if isBootstrappedOwner() && isValidId(userId) && isValidAdminRecord(incoming()) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email']);
+      allow delete: if isBootstrappedOwner() && isValidId(userId);
+    }
+
+    // Club cloud backups (any verified Google account, strictly isolated to their own records)
+    match /clubs/{clubId}/backups/{backupId} {
+      allow get: if isVerifiedEmail() && isValidId(clubId) && isValidId(backupId) && existing().ownerUid == request.auth.uid;
+      allow list: if isVerifiedEmail() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerifiedEmail() && isValidId(clubId) && isValidId(backupId) && isValidClubBackup(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedEmail() && isValidId(clubId) && isValidId(backupId) && existing().ownerUid == request.auth.uid;
+    }
+
+    // Two-device live game request bridge (any verified Google account; schema & timestamp hardened)
+    match /clubs/{clubId}/liveRequests/{requestId} {
+      allow get: if isVerifiedEmail() && isValidId(clubId) && isValidId(requestId);
+      allow list: if isVerifiedEmail() && resource.data.clubId == clubId;
+      allow create: if isVerifiedEmail() && isValidId(clubId) && isValidId(requestId) &&
+        isValidLiveRequest(incoming(), clubId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedEmail() && isValidId(clubId) && isValidId(requestId) &&
+        isValidLiveRequest(incoming(), clubId) &&
+        incoming().clubId == existing().clubId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().localSessionId == existing().localSessionId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'serverSessionId', 'receiptId', 'state', 'syncStatus', 'syncError',
+          'hourlyRate', 'minimumCharge', 'startTimeMs', 'endRequestedAtMs',
+          'endTimeMs', 'durationSeconds', 'finalBill', 'amountPaid',
+          'outstandingBalance', 'paymentStatus', 'approvedByName', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedEmail() && isValidId(clubId) && isValidId(requestId) && existing().ownerUid == request.auth.uid;
+    }
+
+    // Compact live station availability mirror (any verified Google account; schema & timestamp hardened)
+    match /clubs/{clubId}/liveStations/{stationId} {
+      allow get: if isVerifiedEmail() && isValidId(clubId) && isValidId(stationId);
+      allow list: if isVerifiedEmail() && resource.data.clubId == clubId;
+      allow create: if isVerifiedEmail() && isValidId(clubId) && isValidId(stationId) &&
+        isValidLiveStation(incoming(), clubId, stationId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedEmail() && isValidId(clubId) && isValidId(stationId) &&
+        isValidLiveStation(incoming(), clubId, stationId) &&
+        incoming().clubId == existing().clubId &&
+        incoming().stationId == existing().stationId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerUid', 'name', 'number', 'category', 'subType',
+          'hourlyRate', 'minimumCharge', 'ps5TwoPlayerHourlyRate', 'ps5TwoPlayerMinCharge',
+          'ps5FourPlayerHourlyRate', 'ps5FourPlayerMinCharge', 'status', 'active',
+          'currentSessionId', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedEmail() && isValidId(clubId) && isValidId(stationId) && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

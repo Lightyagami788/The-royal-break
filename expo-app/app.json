@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "The Royal Break",
+    "slug": "the-royal-break",
+    "scheme": "theroyalbreak",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#06140E",
+    "splash": {
+      "backgroundColor": "#06140E",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.theroyalbreak.club",
+      "infoPlist": {
+        "NSCameraUsageDescription": "The Royal Break uses the camera to scan table and PS5 QR codes."
+      }
+    },
+    "android": {
+      "package": "com.theroyalbreak.club",
+      "adaptiveIcon": {
+        "backgroundColor": "#06140E"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow The Royal Break to scan table and PS5 QR codes."
+        }
+      ]
+    ]
+  }
+}

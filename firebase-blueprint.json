@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "ClubBackup": {
+      "title": "ClubBackup",
+      "description": "Cloud-synced backup summary of The Royal Break club state stored by the verified owner.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "stationsCount": {
+          "type": "number"
+        },
+        "sessionsCount": {
+          "type": "number"
+        },
+        "totalRevenue": {
+          "type": "number"
+        },
+        "expectedCashBalance": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "clubName", "stationsCount", "sessionsCount", "totalRevenue", "expectedCashBalance", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Verified administrator access marker document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "LiveRequest": {
+      "title": "LiveRequest",
+      "description": "Real-time table/PS5 game request bridge syncing between the Expo Go mobile app and the web console.",
+      "type": "object",
+      "properties": {
+        "clubId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "localSessionId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serverSessionId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "receiptId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "stationId": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stationName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Table", "PS5"]
+        },
+        "playerMode": {
+          "type": "string",
+          "enum": ["2P", "4P"]
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "state": {
+          "type": "string",
+          "enum": ["waiting_approval", "active", "waiting_end_approval", "ended", "rejected"]
+        },
+        "syncStatus": {
+          "type": "string",
+          "enum": ["pending_start", "pending_end", "synced", "error"]
+        },
+        "syncError": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "hourlyRate": {
+          "type": "number"
+        },
+        "minimumCharge": {
+          "type": "number"
+        },
+        "startTimeMs": {
+          "type": "number"
+        },
+        "endRequestedAtMs": {
+          "type": "number"
+        },
+        "endTimeMs": {
+          "type": "number"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "finalBill": {
+          "type": "number"
+        },
+        "amountPaid": {
+          "type": "number"
+        },
+        "outstandingBalance": {
+          "type": "number"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending", "Paid", "Partially paid", "Unpaid", "Refunded"]
+        },
+        "approvedByName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["clubId", "ownerUid", "localSessionId", "stationId", "stationName", "category", "customerName", "state", "syncStatus", "createdAt", "updatedAt"]
+    },
+    "LiveStation": {
+      "title": "LiveStation",
+      "description": "Compact live station status mirror pushed from the web console so mobile devices see up-to-date availability.",
+      "type": "object",
+      "properties": {
+        "clubId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stationId": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "number": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Table", "PS5"]
+        },
+        "subType": {
+          "type": "string",
+          "enum": ["Pool", "Regent", "Royal", "PS5"]
+        },
+        "hourlyRate": {
+          "type": "number"
+        },
+        "minimumCharge": {
+          "type": "number"
+        },
+        "ps5TwoPlayerHourlyRate": {
+          "type": "number"
+        },
+        "ps5TwoPlayerMinCharge": {
+          "type": "number"
+        },
+        "ps5FourPlayerHourlyRate": {
+          "type": "number"
+        },
+        "ps5FourPlayerMinCharge": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "Waiting for approval", "Occupied", "Waiting for close approval", "Payment pending", "Out of service"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "currentSessionId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["clubId", "ownerUid", "stationId", "name", "number", "category", "subType", "hourlyRate", "minimumCharge", "status", "active", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Role lookup documents for verified club administrators."
+    },
+    "/clubs/{clubId}/backups/{backupId}": {
+      "schema": { "$ref": "ClubBackup" },
+      "description": "Owner-only cloud backup snapshots of revenue, cash drawer, and counts."
+    },
+    "/clubs/{clubId}/liveRequests/{requestId}": {
+      "schema": { "$ref": "LiveRequest" },
+      "description": "Two-device live game request and status sync queue between Expo Go and the web console."
+    },
+    "/clubs/{clubId}/liveStations/{stationId}": {
+      "schema": { "$ref": "LiveStation" },
+      "description": "Compact live station status mirror synced from the web console to mobile devices."
+    }
+  }
+}
